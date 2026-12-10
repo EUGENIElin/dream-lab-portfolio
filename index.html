@@ -227,6 +227,60 @@ header { margin-top: 28px; }
 @media(max-width:800px) {
   .closing-section { padding: 26px 22px; }
 }
+
+/* Final layout refinements */
+html { scroll-behavior: smooth; }
+body { overflow-x: hidden; }
+.container {
+  width: min(1180px, calc(100% - 250px));
+  margin-left: 205px;
+  margin-right: 32px;
+}
+.section#contribution .section-heading {
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 24px;
+}
+.section#contribution .section-heading > div {
+  min-width: 0;
+  width: 100%;
+}
+.section#contribution .role-highlight,
+.section#contribution .feature-section {
+  width: 100%;
+}
+.section#contribution .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.closing-section {
+  width: 100%;
+  max-width: 100%;
+  margin: 34px 0 0;
+  position: relative;
+  z-index: 1;
+}
+.side-index { transition: opacity .2s ease, visibility .2s ease; }
+.side-index.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+@media (min-width: 1451px) {
+  .container {
+    width: min(1180px, calc(100% - 290px));
+    margin-left: max(220px, calc((100vw - 1240px) / 2 + 190px));
+    margin-right: auto;
+  }
+}
+@media (max-width: 900px) {
+  .container { width: calc(100% - 36px); margin: 0 auto; }
+  .section#contribution .section-heading { grid-template-columns: 1fr; gap: 8px; }
+  .section#contribution .grid { grid-template-columns: 1fr; }
+  .side-index.is-hidden { display: none; }
+}
+@media (max-width: 520px) {
+  .container { width: calc(100% - 28px); margin: 0 auto; }
+}
+
 </style>
 </head>
 <body>
@@ -580,6 +634,30 @@ if (hasMore && !isFetching) {
     </div>
 <script>
 (function () {
+
+  // Always open the project at the beginning, including after a refresh on an old anchor.
+  if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+  if (window.location.hash) {
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  }
+  window.scrollTo(0, 0);
+  window.addEventListener("load", function () { window.scrollTo(0, 0); }, { once: true });
+
+  const sideIndex = document.querySelector(".side-index");
+  const summarySection = document.getElementById("summary");
+  const footerSection = document.querySelector(".site-footer");
+  if (sideIndex && "IntersectionObserver" in window) {
+    const endObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.target === summarySection || entry.target === footerSection) {
+          sideIndex.classList.toggle("is-hidden", entry.isIntersecting);
+        }
+      });
+    }, { threshold: 0.12 });
+    if (summarySection) endObserver.observe(summarySection);
+    if (footerSection) endObserver.observe(footerSection);
+  }
+
   const progress = document.getElementById("progressBar");
   function updateProgress() {
     const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
