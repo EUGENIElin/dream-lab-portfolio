@@ -198,6 +198,35 @@ header { margin-top: 28px; }
   .container { width: calc(100% - 28px); }
 }
 
+
+.closing-section {
+  margin: 34px 0 0;
+  padding: 38px 42px;
+  background: #292844;
+  border: 1px solid rgba(140,229,225,.3);
+  border-top: 3px solid #8ce5e1;
+  border-radius: 14px;
+  color: #e6e3ef;
+}
+.closing-section .section-index {
+  display: block;
+  margin-bottom: 12px;
+  color: #8ce5e1;
+}
+.closing-section h2 {
+  margin-bottom: 16px;
+  color: #ffffff;
+}
+.closing-section p {
+  max-width: 820px;
+  margin: 0;
+  color: #dedbe9;
+  font-size: .98rem;
+  line-height: 1.9;
+}
+@media(max-width:800px) {
+  .closing-section { padding: 26px 22px; }
+}
 </style>
 </head>
 <body>
@@ -219,6 +248,7 @@ header { margin-top: 28px; }
       <a href="#challenges"><span>04</span>問題排查</a>
       <a href="#results"><span>05</span>專案成果</a>
       <a href="#future"><span>06</span>後續規劃</a>
+      <a href="#summary"><span>07</span>專案回顧</a>
     </aside>
     <div class="container">
         <header>
@@ -466,7 +496,7 @@ if (hasMore && !isFetching) {
 
             <div class="key-insight">
                 <strong>💡 跨領域思考的轉變：</strong>
-                <p>從文組「語感思維」轉向「邏輯思維」——不再只是理解內容，而是學會拆解問題、釐清因果關係、設計解決方案。每次 debug 都是一次邏輯訓練。</p>
+                <p>以前我比較習慣從文字和需求理解問題。做這個專案後，我開始練習把問題拆成資料、流程和程式條件，再一步步找出原因。</p>
             </div>
         </div></div></section>
 
@@ -485,19 +515,19 @@ if (hasMore && !isFetching) {
             <div class="grid">
                 <div class="card">
                     <div class="card-title">🎯 需求洞察</div>
-                    <p>從使用者視角思考功能設計，預想操作情境與潛在問題</p>
+                    <p>規劃功能時，先確認使用情境和操作流程</p>
                 </div>
                 <div class="card">
                     <div class="card-title">🧩 邏輯拆解</div>
-                    <p>將複雜流程拆解為可執行步驟，透過流程圖釐清邏輯</p>
+                    <p>把功能拆成具體步驟，確認每個環節需要的資料和條件</p>
                 </div>
                 <div class="card">
                     <div class="card-title">📊 數據思維</div>
-                    <p>設計量化評分機制，將主觀感受轉化為可分析的數據</p>
+                    <p>參與睡眠評分規則的整理，讓紀錄能用一致方式呈現</p>
                 </div>
                 <div class="card">
                     <div class="card-title">🤝 跨域協作</div>
-                    <p>協調前後端需求，確保資料結構與 API 規格一致</p>
+                    <p>和團隊確認前後端使用的資料格式與 API 規格</p>
                 </div>
             </div>
 
@@ -531,15 +561,12 @@ if (hasMore && !isFetching) {
             </div>
         </div>
 
-        <div class="section" style="text-align: center; background: linear-gradient(135deg, #f8f6ff 0%, #f0edff 100%);">
-            <h2>核心價值</h2>
-            <p style="font-size: 1.1em; color: #555; margin-top: 20px;">
-                這個專案展現了我如何從<strong>使用者需求</strong>出發，<br>
-                透過<strong>邏輯拆解</strong>與<strong>決策權衡</strong>，<br>
-                將抽象概念轉化為可執行、可落地的解決方案。<br><br>
-                
-            </p>
-        </div>
+        </div></div></section>
+        <section class="closing-section" id="summary">
+          <span class="section-index">07 / PROJECT TAKEAWAY</span>
+          <h2>這次專案，我實際做了什麼</h2>
+          <p>我和團隊一起把睡眠與夢境紀錄的想法做成可以操作的網站。過程中，我參與功能規劃與前後端協作，也實際處理 JavaScript、API 串接和資料檢核。這個專案讓我更熟悉一個功能從需求、開發到測試會遇到的細節。</p>
+        </section>
     </div>
     <footer class="site-footer">
       <div class="footer-inner">
