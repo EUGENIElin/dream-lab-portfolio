@@ -512,7 +512,7 @@ body { overflow-x: hidden; }
       <div class="demo-controls"><span id="sleepLoadStatus">已載入 3 筆</span><button type="button" class="plain-button" id="loadSleepMore">載入更多</button></div>
     </div>
     <button class="plain-button code-toggle" type="button" id="codeToggle" aria-expanded="false">查看對應的 JavaScript</button>
-    <pre class="code-sample" id="codeSample">const res = await fetch(`/api/sleep?page=${page.value}&amp;size=10`);
+    <pre class="code-sample" id="codeSample" hidden>const res = await fetch(`/api/sleep?page=${page.value}&amp;size=10`);
 const data = await res.json();
 list.value.push(...data.items);</pre>
   </div>
@@ -721,22 +721,11 @@ return mins;</pre>
     });
   });
 
-  const codeToggle = document.getElementById("codeToggle");
-  const codeSample = document.getElementById("codeSample");
-  if (codeToggle && codeSample) {
-    codeToggle.addEventListener("click", function () {
-      const opened = codeSample.classList.toggle("is-open");
-      codeToggle.setAttribute("aria-expanded", String(opened));
-      codeToggle.textContent = opened ? "收起 JavaScript 邏輯" : "查看 JavaScript 邏輯";
-    });
-  }
-
-
   // Interactive demos for the technical section.
   const dreamPages = [
-    ["在海邊散步", "迷路的城市", "回到以前的教室"],
-    ["忘記帶行李", "搭錯方向的車", "下雨的操場"],
-    ["飛過城市上空", "找不到出口", "久違的老朋友"]
+    ["夢境紀錄 01", "夢境紀錄 02", "夢境紀錄 03"],
+    ["夢境紀錄 04", "夢境紀錄 05", "夢境紀錄 06"],
+    ["夢境紀錄 07", "夢境紀錄 08", "夢境紀錄 09"]
   ];
   let dreamPage = 0;
   function renderDreamPage() {
