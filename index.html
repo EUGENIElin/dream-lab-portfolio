@@ -553,7 +553,7 @@ return mins;</pre>
   </div>
 
   <div class="code-lab">
-    <div class="code-lab-heading"><span class="interaction-label">04 / CRUD</span><h3>睡眠紀錄管理</h3><p>試著新增、修改或刪除一筆示範紀錄。這裡使用瀏覽器暫存資料，不會連接正式專案的 API 或 MySQL。</p></div>
+    <div class="code-lab-heading"><span class="interaction-label">04 / CRUD</span><h3>睡眠紀錄管理</h3><p>試著新增、修改或刪除一筆示範紀錄。資料會保存在目前瀏覽器中，重新整理頁面後仍會保留；這是作品集展示用的本機資料，不會寫入正式專案的 API 或 MySQL。</p></div>
     <div class="crud-demo">
       <div class="crud-form">
         <label for="recordDate">日期</label><input id="recordDate" type="date" value="2025-11-01">
@@ -861,11 +861,37 @@ return mins;</pre>
   }
 
 
-  // Small in-browser CRUD example. Data is kept in memory only.
-  const records = [
+  // Small in-browser CRUD example. Data persists in this browser with localStorage.
+  const recordsStorageKey = "dreamLabDemoSleepRecords";
+  const defaultRecords = [
     { id: 1, date: "2025-10-30", hours: 7 },
     { id: 2, date: "2025-10-31", hours: 6.5 }
   ];
+  function loadRecords() {
+    try {
+      const saved = localStorage.getItem(recordsStorageKey);
+      if (!saved) return defaultRecords.slice();
+      const parsed = JSON.parse(saved);
+      if (!Array.isArray(parsed)) return defaultRecords.slice();
+      return parsed.filter(function (item) {
+        return item && Number.isFinite(Number(item.id)) &&
+          typeof item.date === "string" &&
+          Number.isFinite(Number(item.hours));
+      }).map(function (item) {
+        return { id: Number(item.id), date: item.date, hours: Number(item.hours) };
+      });
+    } catch (error) {
+      return defaultRecords.slice();
+    }
+  }
+  const records = loadRecords();
+  function persistRecords() {
+    try {
+      localStorage.setItem(recordsStorageKey, JSON.stringify(records));
+    } catch (error) {
+      if (message) message.textContent = "瀏覽器未能儲存資料；這次變更只會暫時顯示。";
+    }
+  }
   let editingId = null;
   const recordList = document.getElementById("recordList");
   const dateInput = document.getElementById("recordDate");
@@ -905,6 +931,7 @@ return mins;</pre>
       remove.addEventListener("click", function () {
         const index = records.findIndex(function (item) { return item.id === record.id; });
         if (index !== -1) records.splice(index, 1);
+        persistRecords();
         renderRecords();
         message.textContent = "已刪除這筆示範資料。";
       });
@@ -944,6 +971,7 @@ return mins;</pre>
         records.push({ id: Date.now(), date: date, hours: hours });
         message.textContent = "已新增紀錄。";
       }
+      persistRecords();
       resetCrudForm();
       renderRecords();
     });
