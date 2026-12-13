@@ -315,6 +315,28 @@ body { overflow-x: hidden; }
 .code-note{margin:10px 0 0;color:#aaa6bf;font-size:.75rem}
 @media(max-width:800px){.training-steps{grid-template-columns:1fr}.crud-demo{grid-template-columns:1fr}}
 
+
+/* Technical walkthrough */
+.tech-case{margin:24px 0;padding:24px;background:#202039;border:1px solid rgba(140,229,225,.22);border-radius:13px}
+.tech-case-head>span{font:.65rem var(--mono);letter-spacing:.1em;color:#8ce5e1}
+.tech-case h3{margin:8px 0 12px;color:#f3f1fb}
+.tech-case h4{margin:0 0 10px;color:#d8d1f4;font-size:.92rem}
+.tech-case>p{color:#d4d1e1;line-height:1.85}
+.tech-case-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(240px,.9fr);gap:18px;margin-top:18px;align-items:stretch}
+.tech-case .code-view{margin:0;min-height:100%;box-sizing:border-box}
+.tech-explain{padding:18px;background:#292844;border:1px solid rgba(224,219,255,.12);border-radius:9px;color:#d9d6e5}
+.tech-explain ul{padding-left:19px;margin:0;line-height:1.85}
+.tech-explain li{margin:5px 0}
+.tech-explain code{color:#8ce5e1}
+.tech-takeaway{margin:14px 0 0;padding-top:12px;border-top:1px solid rgba(224,219,255,.15);color:#8ce5e1;line-height:1.7}
+.mini-flow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0 14px}
+.mini-flow span{padding:7px 9px;background:#17172b;border:1px solid rgba(140,229,225,.2);border-radius:6px;font-size:.78rem}
+.mini-flow b{color:#8ce5e1}
+.note-line{margin-top:14px;padding:12px 15px;background:#17172b;border-left:3px solid #8ce5e1;color:#bdb9cf;font-size:.8rem;line-height:1.7}
+.tech-stack-note{margin:24px 0;padding:22px;background:#292844;border:1px solid rgba(140,229,225,.25);border-radius:12px}
+.tech-stack-note strong{color:#8ce5e1}
+.tech-stack-note p{margin:8px 0 0;color:#dedbe9;line-height:1.8}
+@media(max-width:800px){.tech-case-grid{grid-template-columns:1fr}.tech-case{padding:18px}.tech-case .code-view{min-height:0}}
 </style>
 </head>
 <body>
@@ -453,128 +475,153 @@ body { overflow-x: hidden; }
         </div></div></section>
 
         <section class="section reveal" id="technical"><div class="section-heading"><span class="section-index">03 / TECHNICAL WORK</span><div>
-            <h2>核心邏輯與技術實作</h2>
+  <h2>核心邏輯與技術實作</h2>
+  <p>以下挑選幾個在 Dream Lab 前端開發中會遇到的情境，說明功能背後的處理方式。程式片段以當時使用的 Vue.js、JavaScript 與 API 串接概念整理，方便閱讀，不代表完整專案程式碼。</p>
 
-            <h3>1. 睡眠評分系統設計</h3>
-            <div class="highlight-box">
-                <p><strong>分析思維：</strong>將主觀的「睡眠品質」轉化為可量化的評分機制</p>
-                <table style="width: 100%; margin-top: 15px; border-collapse: collapse;">
-                    <tr style="background: #f0edff;">
-                        <th style="padding: 12px; text-align: left; border: 1px solid #e9e4ff;">評分維度</th>
-                        <th style="padding: 12px; text-align: left; border: 1px solid #e9e4ff;">權重</th>
-                        <th style="padding: 12px; text-align: left; border: 1px solid #e9e4ff;">邏輯依據</th>
-                    </tr>
-                    <tr>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">睡眠時長</td>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">25-35 分</td>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">理想 7-9 小時，過短/過長扣分</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">睡眠效率</td>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">15-30 分</td>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">超過 90% 最佳，低於 85% 需改善</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">睡眠品質</td>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">5-25 分</td>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">主觀評分 1-5 級轉化</td>
-                    </tr>
-                    <tr>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">中斷次數</td>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">0-10 分</td>
-                        <td style="padding: 10px; border: 1px solid #e9e4ff;">未醒最高分，次數越多扣分越重</td>
-                    </tr>
-                </table>
-                <p style="margin-top: 15px;"><strong>分級標準：</strong>A 級 (85-100)、B 級 (65-84)、C 級 (45-64)</p>
-            </div>
+  <div class="tech-case">
+    <div class="tech-case-head"><span>01 / DATA FETCHING</span><h3>列表資料載入：分頁與無限滾動</h3></div>
+    <p><strong>遇到的情境：</strong>睡眠紀錄會隨使用時間增加，如果每次都載入全部資料，列表可能變得很長。因此睡眠紀錄採用無限滾動；夢境紀錄則搭配分頁與關鍵字搜尋，方便找回特定內容。</p>
+    <div class="tech-case-grid">
+      <div><h4>睡眠紀錄｜Infinite Scroll</h4><pre class="code-view"><code>async function loadMore() {
+  if (isFetching.value || !hasMore.value) return
+  isFetching.value = true
 
-            <h3>2. 資料檢核流程設計</h3>
-            <div class="process-flow">
-                <div class="process-step">
-                    <div class="number-badge">1</div>
-                    <div>同步驗證</div>
-                    <small>欄位格式檢查</small>
-                </div>
-                <div class="process-step">
-                    <div class="number-badge">2</div>
-                    <div>非同步驗證</div>
-                    <small>重複日期檢查</small>
-                </div>
-                <div class="process-step">
-                    <div class="number-badge">3</div>
-                    <div>錯誤提示</div>
-                    <small>Dialog 明確告知</small>
-                </div>
-                <div class="process-step">
-                    <div class="number-badge">4</div>
-                    <div>資料送出</div>
-                    <small>確認無誤後提交</small>
-                </div>
-            </div>
-
-            <div class="key-insight">
-                <strong>💡 邏輯思考重點：</strong>
-                <p>設計時考慮「編輯模式」與「新增模式」的差異，編輯時需排除當前紀錄避免誤判重複，透過流程圖釐清各種情境的處理邏輯。</p>
-            </div>
-
-            <h3>3. 真分頁 vs 無限滾動的選擇</h3>
-            <div class="highlight-box">
-                <p><strong>問題分析：</strong>睡眠紀錄可能累積大量歷史數據，如何平衡載入速度與使用體驗？</p>
-                <p style="margin-top: 10px;"><strong>解決方案：</strong></p>
-                <ul>
-                    <li><strong>睡眠紀錄：</strong>採用「無限滾動」，符合瀏覽歷史記錄的使用習慣</li>
-                    <li><strong>夢境紀錄：</strong>採用「真分頁」，支援關鍵字搜尋與精準查找</li>
-                    <li><strong>技術實作：</strong>hasMore 標記控制載入、isFetching 鎖定避免重複請求</li>
-                </ul>
-            </div>
-            <div class="interaction-panel">
-              <div class="interaction-label">TRY THE LOGIC / INTERACTIVE DEMO</div>
-              <div class="mode-tabs" role="tablist" aria-label="分頁方式比較">
-                <button class="mode-tab" type="button" role="tab" aria-selected="true" data-mode="pagination">真分頁</button>
-                <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="infinite">無限滾動</button>
-              </div>
-              <div class="mode-content" id="modePanel" aria-live="polite">
-                <div><h4>真分頁 / Page-based</h4><p>將資料切成多個頁面，使用者可以直接跳到指定頁數，適合需要搜尋或精準回看的紀錄。</p></div>
-                <div class="state-list"><div class="state-item">currentPage = 1</div><div class="state-item">itemsPerPage = 10</div><div class="state-item">totalPages = Math.ceil(total / itemsPerPage)</div></div>
-              </div>
-              <button class="plain-button code-toggle" type="button" id="codeToggle" aria-expanded="false">查看 JavaScript 邏輯</button>
-              <pre class="code-sample" id="codeSample">const start = (currentPage - 1) * itemsPerPage;
-const pageItems = allItems.slice(start, start + itemsPerPage);
-
-// Infinite scroll
-if (hasMore && !isFetching) {
-  isFetching = true;
-  await loadMore();
-  isFetching = false;
-}</pre>
-            </div>
-<div class="code-lab">
-  <div class="code-lab-heading"><span class="interaction-label">CODE LAB / PRACTICE</span><h3>把 CRUD 實際操作一次</h3><p>以睡眠紀錄為例，試試新增、查看、修改和刪除。這個小工具使用 JavaScript 陣列保存資料，只在目前頁面運作，不會連接專案資料庫。</p></div>
-  <div class="crud-demo">
-    <div class="crud-form">
-      <label for="recordDate">日期</label><input id="recordDate" type="date" value="2025-11-01">
-      <label for="recordHours">睡眠時數</label><input id="recordHours" type="number" min="0" max="24" step="0.5" value="7.5">
-      <div class="crud-actions"><button type="button" id="saveRecord">新增紀錄</button><button type="button" id="cancelEdit" class="secondary-action" hidden>取消編輯</button></div>
-      <p id="crudMessage" class="crud-message" aria-live="polite">新增一筆紀錄，或點選既有資料進行修改。</p>
+  try {
+    const res = await fetch(
+      `/api/sleep?page=${page.value}&amp;size=10`
+    )
+    const data = await res.json()
+    list.value.push(...data.items)
+    hasMore.value = data.items.length === 10
+    page.value++
+  } finally {
+    isFetching.value = false
+  }
+}</code></pre></div>
+      <div class="tech-explain"><h4>這段程式在處理什麼？</h4><ul>
+        <li><code>fetch()</code> 向後端 API 取得指定頁數的睡眠資料。</li>
+        <li><code>isFetching</code> 避免資料還在載入時重複發送請求。</li>
+        <li><code>hasMore</code> 判斷是否還有下一批資料。</li>
+        <li>新資料透過 <code>push(...)</code> 接在原本列表後面。</li>
+      </ul><p class="tech-takeaway">前端不需要一次拿到所有紀錄，而是依照使用者瀏覽的進度逐批載入。</p></div>
     </div>
-    <div class="crud-list-wrap"><div class="crud-list-title"><strong>睡眠紀錄</strong><span id="recordCount">2 筆資料</span></div><div id="recordList" class="crud-list"></div></div>
-  </div>
-  <div class="crud-steps"><span><b>C</b> Create · 新增</span><span><b>R</b> Read · 查詢</span><span><b>U</b> Update · 修改</span><span><b>D</b> Delete · 刪除</span></div>
-  <div class="code-tabs" role="tablist" aria-label="程式碼範例">
-    <button type="button" class="code-tab active" data-code="javascript">JavaScript</button>
-    <button type="button" class="code-tab" data-code="sql">SQL</button>
-    <button type="button" class="code-tab" data-code="java">Java</button>
-  </div>
-  <pre class="code-view" id="codeView" aria-live="polite">const record = { date, hours: Number(hours) };
-records.push(record);                 // Create
-const list = records.filter(item => item.date); // Read
-records[index] = updatedRecord;       // Update
-records.splice(index, 1);             // Delete</pre>
-  <p class="code-note">程式片段用來說明培訓中接觸的基本語法與 CRUD 概念；實際專案的資料儲存仍由前後端 API 與資料庫處理。</p>
-</div>
-        </div></div></section>
+    <div class="tech-case-grid">
+      <div><h4>夢境紀錄｜Pagination &amp; Search</h4><pre class="code-view"><code>async function fetchDreams() {
+  const res = await api.get('/dreams', {
+    params: {
+      page: currentPage.value,
+      size: 10,
+      keyword: keyword.value
+    }
+  })
+  dreams.value = res.data.items
+  total.value = res.data.total
+}
 
-        <section class="section reveal" id="challenges"><div class="section-heading"><span class="section-index">04 / CHALLENGES</span><div>
+watch(keyword, () =&gt; {
+  currentPage.value = 1
+  fetchDreams()
+})</code></pre></div>
+      <div class="tech-explain"><h4>為什麼使用不同方式？</h4><ul>
+        <li>分頁讓使用者可以切換不同頁次，不必一直往下滑。</li>
+        <li>搜尋關鍵字改變時，先回到第一頁，再重新取得符合條件的資料。</li>
+        <li>後端回傳資料筆數，前端再依每頁筆數計算頁數。</li>
+      </ul><p class="tech-takeaway">同樣是列表，會依照使用情境選擇資料載入方式，而不是所有頁面都套用同一種做法。</p></div>
+    </div>
+  </div>
+
+  <div class="tech-case">
+    <div class="tech-case-head"><span>02 / FORM VALIDATION</span><h3>表單檢核：先檢查，再送出</h3></div>
+    <p><strong>遇到的情境：</strong>新增睡眠紀錄時，除了確認欄位有沒有填寫，也要檢查同一天是否已經存在紀錄。這兩種檢查發生的位置不同，因此分成同步與非同步驗證。</p>
+    <div class="tech-case-grid">
+      <div><h4>JavaScript｜Validation Flow</h4><pre class="code-view"><code>function validateStep1Sync() {
+  if (!form.date) return '請選擇日期'
+  if (!form.bedTime || !form.wakeTime) {
+    return '請選擇上床與起床時間'
+  }
+  return null
+}
+
+async function handleNext() {
+  const error = validateStep1Sync()
+  if (error) return showErrorDialog(error)
+
+  if (!isEditMode.value) {
+    const duplicated = await checkDuplicateDate(form.date)
+    if (duplicated) {
+      return showErrorDialog('這一天已有睡眠紀錄')
+    }
+  }
+  step.value++
+}</code></pre></div>
+      <div class="tech-explain"><h4>檢核順序</h4><div class="mini-flow"><span>欄位檢查</span><b>→</b><span>查詢是否重複</span><b>→</b><span>進入下一步</span></div><ul>
+        <li>日期、時間等基本欄位先在前端檢查。</li>
+        <li>是否有重複日期需要透過非同步查詢確認。</li>
+        <li>編輯既有紀錄時，不應把自己原本的日期誤判為重複。</li>
+      </ul><p class="tech-takeaway">先擋下明顯錯誤，再進行需要查詢資料的檢查，讓操作流程更清楚。</p></div>
+    </div>
+  </div>
+
+  <div class="tech-case">
+    <div class="tech-case-head"><span>03 / DATA PROCESSING</span><h3>資料計算：把輸入轉成分析結果</h3></div>
+    <p><strong>遇到的情境：</strong>使用者輸入上床與起床時間後，系統需要處理跨午夜的情況，再依專案設定計算睡眠相關指標，提供後續分析頁面使用。</p>
+    <div class="tech-case-grid">
+      <div><h4>JavaScript｜Time Calculation</h4><pre class="code-view"><code>function calcMinutes(start, end) {
+  const [sh, sm] = start.split(':').map(Number)
+  const [eh, em] = end.split(':').map(Number)
+
+  let mins = (eh * 60 + em) - (sh * 60 + sm)
+  if (mins &lt; 0) mins += 24 * 60
+
+  return mins
+}</code></pre></div>
+      <div class="tech-explain"><h4>這段邏輯解決什麼問題？</h4><ul>
+        <li>先把時、分轉成數字，換算成當天的總分鐘數。</li>
+        <li>如果起床時間早於上床時間，代表睡眠跨過午夜，就補上一天的分鐘數。</li>
+        <li>回傳統一的分鐘數，後續才能計算時長與其他指標。</li>
+      </ul><p class="tech-takeaway">把時間格式轉成可計算的數值，才能處理跨日情境，而不只是直接相減。</p></div>
+    </div>
+    <div class="note-line">睡眠評分是本專案的功能設計與計算規則，僅作為平台內的紀錄參考，並非醫療診斷或臨床評估。</div>
+  </div>
+
+  <div class="tech-case">
+    <div class="tech-case-head"><span>04 / UI &amp; API HANDLING</span><h3>互動回饋：先更新畫面，失敗時還原</h3></div>
+    <p><strong>遇到的情境：</strong>在夢境交流功能中，使用者按下收藏時，希望畫面能立即反映結果，不必等 API 回應後才看到變化。</p>
+    <div class="tech-case-grid">
+      <div><h4>JavaScript｜Optimistic UI</h4><pre class="code-view"><code>async function toggleFavorite(dream) {
+  const previous = {
+    isFav: dream.isFav,
+    count: dream.favCount
+  }
+
+  dream.isFav = !dream.isFav
+  dream.favCount += dream.isFav ? 1 : -1
+
+  try {
+    await api.post('/favorites/toggle', {
+      dreamId: dream.id
+    })
+  } catch (error) {
+    dream.isFav = previous.isFav
+    dream.favCount = previous.count
+  }
+}</code></pre></div>
+      <div class="tech-explain"><h4>畫面與資料如何同步？</h4><ul>
+        <li>先記下原本的收藏狀態與數量。</li>
+        <li>使用者點擊後，立即更新畫面。</li>
+        <li>接著呼叫 API 儲存變更。</li>
+        <li>如果請求失敗，就還原原本的狀態。</li>
+      </ul><p class="tech-takeaway">這種方式稱為 Optimistic UI，重點是在操作速度與資料一致性之間取得平衡。</p></div>
+    </div>
+  </div>
+
+  <div class="tech-stack-note">
+    <strong>開發環境與技術</strong>
+    <p>Vue.js 3、JavaScript、HTML/CSS；透過 API 與 Java / Spring Boot 後端溝通，資料庫使用 MySQL。培訓期間也接觸 SQL 查詢與資料操作。</p>
+  </div>
+</div></div></section>
+
+<section class="section reveal" id="challenges"><div class="section-heading"><span class="section-index">04 / CHALLENGES</span><div>
             <h2>問題解決與成長</h2>
 
             <h3>挑戰 1：檢核邏輯的複雜度</h3>
