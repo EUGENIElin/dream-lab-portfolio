@@ -338,6 +338,8 @@ body { overflow-x: hidden; }
 .tech-stack-note p{margin:8px 0 0;color:#dedbe9;line-height:1.8}
 @media(max-width:800px){.tech-case-grid{grid-template-columns:1fr}.tech-case{padding:18px}.tech-case .code-view{min-height:0}}
 
+/* Keep the HTML hidden attribute reliable even when components define display styles. */
+[hidden] { display: none !important; }
 /* Compact interactive technical demos */
 .demo-records{display:grid;gap:7px;margin:14px 0}
 .demo-records span{padding:10px 12px;background:#292844;border:1px solid rgba(224,219,255,.13);border-radius:7px;color:#eeeaf8}
@@ -512,7 +514,7 @@ body { overflow-x: hidden; }
       <div class="demo-controls"><span id="sleepLoadStatus">已載入 3 筆</span><button type="button" class="plain-button" id="loadSleepMore">載入更多</button></div>
     </div>
     <button class="plain-button code-toggle" type="button" id="codeToggle" aria-expanded="false">查看對應的 JavaScript</button>
-    <pre class="code-sample" id="codeSample" hidden>const res = await fetch(`/api/sleep?page=${page.value}&amp;size=10`);
+    <pre class="code-sample" id="codeSample">const res = await fetch(`/api/sleep?page=${page.value}&amp;size=10`);
 const data = await res.json();
 list.value.push(...data.items);</pre>
   </div>
@@ -529,7 +531,7 @@ list.value.push(...data.items);</pre>
       <p class="demo-feedback" id="validationFeedback" aria-live="polite">填寫完成後，按下按鈕檢查。</p>
     </div>
     <button class="plain-button code-toggle" type="button" id="validationCodeToggle" aria-expanded="false">查看檢核邏輯</button>
-    <pre class="code-sample" id="validationCode" hidden>if (!form.date) return '請選擇日期';
+    <pre class="code-sample" id="validationCode">if (!form.date) return '請選擇日期';
 if (!form.bedTime || !form.wakeTime) return '請填寫時間';
 const duplicated = await checkDuplicateDate(form.date);</pre>
   </div>
@@ -545,7 +547,7 @@ const duplicated = await checkDuplicateDate(form.date);</pre>
       <p class="demo-feedback" id="sleepCalcResult" aria-live="polite">睡眠時長：7 小時 30 分鐘</p>
     </div>
     <button class="plain-button code-toggle" type="button" id="calcCodeToggle" aria-expanded="false">查看時間換算程式</button>
-    <pre class="code-sample" id="calcCode" hidden>let mins = endMinutes - startMinutes;
+    <pre class="code-sample" id="calcCode">let mins = endMinutes - startMinutes;
 if (mins &lt; 0) mins += 24 * 60;
 return mins;</pre>
   </div>
@@ -773,10 +775,14 @@ return mins;</pre>
   });
 
   function bindCodeToggle(buttonId, codeId) {
-    const button=document.getElementById(buttonId), code=document.getElementById(codeId);
-    if(button&&code) button.addEventListener("click",function(){
-      code.hidden=!code.hidden;button.setAttribute("aria-expanded",String(!code.hidden));
-      button.textContent=code.hidden?"查看程式片段":"收起程式片段";
+    const button = document.getElementById(buttonId);
+    const code = document.getElementById(codeId);
+    if (!button || !code) return;
+
+    button.addEventListener("click", function () {
+      const isOpen = code.classList.toggle("is-open");
+      button.setAttribute("aria-expanded", String(isOpen));
+      button.textContent = isOpen ? "收起程式片段" : "查看程式片段";
     });
   }
   bindCodeToggle("codeToggle","codeSample");
