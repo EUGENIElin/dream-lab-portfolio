@@ -337,6 +337,20 @@ body { overflow-x: hidden; }
 .tech-stack-note strong{color:#8ce5e1}
 .tech-stack-note p{margin:8px 0 0;color:#dedbe9;line-height:1.8}
 @media(max-width:800px){.tech-case-grid{grid-template-columns:1fr}.tech-case{padding:18px}.tech-case .code-view{min-height:0}}
+
+/* Compact interactive technical demos */
+.demo-records{display:grid;gap:7px;margin:14px 0}
+.demo-records span{padding:10px 12px;background:#292844;border:1px solid rgba(224,219,255,.13);border-radius:7px;color:#eeeaf8}
+.demo-controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;color:#c9c6d8;font-size:.85rem}
+.demo-infinite{margin-top:16px}
+.demo-form{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px 14px;align-items:center;max-width:560px;margin-top:18px}
+.demo-form label{color:#d4d2df;font-size:.88rem}
+.demo-form input{min-width:0;padding:9px 11px;background:#292844;border:1px solid rgba(224,219,255,.2);border-radius:6px;color:#fff}
+.demo-form button,.demo-form .demo-feedback{grid-column:1/-1;justify-self:start}
+.demo-feedback{margin:3px 0 0;color:#8ce5e1}
+.tech-stack-note{margin:24px 0;padding:20px;background:#292844;border:1px solid rgba(140,229,225,.25);border-radius:12px}
+.tech-stack-note strong{color:#8ce5e1}.tech-stack-note p{margin:8px 0 0;color:#dedbe9}
+@media(max-width:600px){.demo-form{grid-template-columns:1fr}.demo-form button,.demo-form .demo-feedback{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -476,149 +490,80 @@ body { overflow-x: hidden; }
 
         <section class="section reveal" id="technical"><div class="section-heading"><span class="section-index">03 / TECHNICAL WORK</span><div>
   <h2>核心邏輯與技術實作</h2>
-  <p>以下挑選幾個在 Dream Lab 前端開發中會遇到的情境，說明功能背後的處理方式。程式片段以當時使用的 Vue.js、JavaScript 與 API 串接概念整理，方便閱讀，不代表完整專案程式碼。</p>
+  <p>選幾個專案中實際用到的功能，直接操作看看。</p>
 
-  <div class="tech-case">
-    <div class="tech-case-head"><span>01 / DATA FETCHING</span><h3>列表資料載入：分頁與無限滾動</h3></div>
-    <p><strong>遇到的情境：</strong>睡眠紀錄會隨使用時間增加，如果每次都載入全部資料，列表可能變得很長。因此睡眠紀錄採用無限滾動；夢境紀錄則搭配分頁與關鍵字搜尋，方便找回特定內容。</p>
-    <div class="tech-case-grid">
-      <div><h4>睡眠紀錄｜Infinite Scroll</h4><pre class="code-view"><code>async function loadMore() {
-  if (isFetching.value || !hasMore.value) return
-  isFetching.value = true
-
-  try {
-    const res = await fetch(
-      `/api/sleep?page=${page.value}&amp;size=10`
-    )
-    const data = await res.json()
-    list.value.push(...data.items)
-    hasMore.value = data.items.length === 10
-    page.value++
-  } finally {
-    isFetching.value = false
-  }
-}</code></pre></div>
-      <div class="tech-explain"><h4>這段程式在處理什麼？</h4><ul>
-        <li><code>fetch()</code> 向後端 API 取得指定頁數的睡眠資料。</li>
-        <li><code>isFetching</code> 避免資料還在載入時重複發送請求。</li>
-        <li><code>hasMore</code> 判斷是否還有下一批資料。</li>
-        <li>新資料透過 <code>push(...)</code> 接在原本列表後面。</li>
-      </ul><p class="tech-takeaway">前端不需要一次拿到所有紀錄，而是依照使用者瀏覽的進度逐批載入。</p></div>
+  <div class="interaction-panel">
+    <div class="interaction-label">01 / DATA FETCHING</div>
+    <h3>不同列表，使用不同載入方式</h3>
+    <div class="mode-tabs" role="tablist" aria-label="資料載入方式">
+      <button class="mode-tab" type="button" role="tab" aria-selected="true" data-mode="pagination">夢境紀錄｜真分頁</button>
+      <button class="mode-tab" type="button" role="tab" aria-selected="false" data-mode="infinite">睡眠紀錄｜無限滾動</button>
     </div>
-    <div class="tech-case-grid">
-      <div><h4>夢境紀錄｜Pagination &amp; Search</h4><pre class="code-view"><code>async function fetchDreams() {
-  const res = await api.get('/dreams', {
-    params: {
-      page: currentPage.value,
-      size: 10,
-      keyword: keyword.value
-    }
-  })
-  dreams.value = res.data.items
-  total.value = res.data.total
-}
-
-watch(keyword, () =&gt; {
-  currentPage.value = 1
-  fetchDreams()
-})</code></pre></div>
-      <div class="tech-explain"><h4>為什麼使用不同方式？</h4><ul>
-        <li>分頁讓使用者可以切換不同頁次，不必一直往下滑。</li>
-        <li>搜尋關鍵字改變時，先回到第一頁，再重新取得符合條件的資料。</li>
-        <li>後端回傳資料筆數，前端再依每頁筆數計算頁數。</li>
-      </ul><p class="tech-takeaway">同樣是列表，會依照使用情境選擇資料載入方式，而不是所有頁面都套用同一種做法。</p></div>
+    <div class="mode-content" id="modePanel" aria-live="polite">
+      <div><h4>夢境紀錄 / Pagination</h4><p>適合需要搜尋、回頭查找特定紀錄的情境。</p>
+        <div class="demo-records" id="dreamPageItems"><span>在海邊散步</span><span>迷路的城市</span><span>回到以前的教室</span></div>
+        <div class="demo-controls"><button type="button" class="plain-button" id="prevDreamPage" disabled>上一頁</button><span id="dreamPageLabel">第 1 / 3 頁</span><button type="button" class="plain-button" id="nextDreamPage">下一頁</button></div>
+      </div>
+      <div class="state-list"><div class="state-item">currentPage = 1</div><div class="state-item">pageSize = 3</div><div class="state-item">totalPages = 3</div></div>
     </div>
+    <div class="demo-infinite" id="infiniteDemo" hidden>
+      <div><h4>睡眠紀錄 / Infinite Scroll</h4><p>模擬滑動列表後，載入下一批紀錄。</p></div>
+      <div class="demo-records" id="sleepItems"><span>週一｜7.5 小時</span><span>週二｜6 小時</span><span>週三｜8 小時</span></div>
+      <div class="demo-controls"><span id="sleepLoadStatus">已載入 3 筆</span><button type="button" class="plain-button" id="loadSleepMore">載入更多</button></div>
+    </div>
+    <button class="plain-button code-toggle" type="button" id="codeToggle" aria-expanded="false">查看對應的 JavaScript</button>
+    <pre class="code-sample" id="codeSample">const res = await fetch(`/api/sleep?page=${page.value}&amp;size=10`);
+const data = await res.json();
+list.value.push(...data.items);</pre>
   </div>
 
-  <div class="tech-case">
-    <div class="tech-case-head"><span>02 / FORM VALIDATION</span><h3>表單檢核：先檢查，再送出</h3></div>
-    <p><strong>遇到的情境：</strong>新增睡眠紀錄時，除了確認欄位有沒有填寫，也要檢查同一天是否已經存在紀錄。這兩種檢查發生的位置不同，因此分成同步與非同步驗證。</p>
-    <div class="tech-case-grid">
-      <div><h4>JavaScript｜Validation Flow</h4><pre class="code-view"><code>function validateStep1Sync() {
-  if (!form.date) return '請選擇日期'
-  if (!form.bedTime || !form.wakeTime) {
-    return '請選擇上床與起床時間'
-  }
-  return null
-}
-
-async function handleNext() {
-  const error = validateStep1Sync()
-  if (error) return showErrorDialog(error)
-
-  if (!isEditMode.value) {
-    const duplicated = await checkDuplicateDate(form.date)
-    if (duplicated) {
-      return showErrorDialog('這一天已有睡眠紀錄')
-    }
-  }
-  step.value++
-}</code></pre></div>
-      <div class="tech-explain"><h4>檢核順序</h4><div class="mini-flow"><span>欄位檢查</span><b>→</b><span>查詢是否重複</span><b>→</b><span>進入下一步</span></div><ul>
-        <li>日期、時間等基本欄位先在前端檢查。</li>
-        <li>是否有重複日期需要透過非同步查詢確認。</li>
-        <li>編輯既有紀錄時，不應把自己原本的日期誤判為重複。</li>
-      </ul><p class="tech-takeaway">先擋下明顯錯誤，再進行需要查詢資料的檢查，讓操作流程更清楚。</p></div>
+  <div class="interaction-panel">
+    <div class="interaction-label">02 / FORM VALIDATION</div>
+    <h3>新增睡眠紀錄前，先檢查資料</h3>
+    <p>試著送出資料，看看欄位檢查與重複日期檢查如何影響下一步。</p>
+    <div class="demo-form">
+      <label for="demoSleepDate">紀錄日期</label><input id="demoSleepDate" type="date" value="2025-11-01">
+      <label for="demoBedTime">上床時間</label><input id="demoBedTime" type="time" value="23:00">
+      <label for="demoWakeTime">起床時間</label><input id="demoWakeTime" type="time" value="07:00">
+      <button type="button" class="plain-button" id="validateSleep">檢查並繼續</button>
+      <p class="demo-feedback" id="validationFeedback" aria-live="polite">填寫完成後，按下按鈕檢查。</p>
     </div>
+    <button class="plain-button code-toggle" type="button" id="validationCodeToggle" aria-expanded="false">查看檢核邏輯</button>
+    <pre class="code-sample" id="validationCode" hidden>if (!form.date) return '請選擇日期';
+if (!form.bedTime || !form.wakeTime) return '請填寫時間';
+const duplicated = await checkDuplicateDate(form.date);</pre>
   </div>
 
-  <div class="tech-case">
-    <div class="tech-case-head"><span>03 / DATA PROCESSING</span><h3>資料計算：把輸入轉成分析結果</h3></div>
-    <p><strong>遇到的情境：</strong>使用者輸入上床與起床時間後，系統需要處理跨午夜的情況，再依專案設定計算睡眠相關指標，提供後續分析頁面使用。</p>
-    <div class="tech-case-grid">
-      <div><h4>JavaScript｜Time Calculation</h4><pre class="code-view"><code>function calcMinutes(start, end) {
-  const [sh, sm] = start.split(':').map(Number)
-  const [eh, em] = end.split(':').map(Number)
-
-  let mins = (eh * 60 + em) - (sh * 60 + sm)
-  if (mins &lt; 0) mins += 24 * 60
-
-  return mins
-}</code></pre></div>
-      <div class="tech-explain"><h4>這段邏輯解決什麼問題？</h4><ul>
-        <li>先把時、分轉成數字，換算成當天的總分鐘數。</li>
-        <li>如果起床時間早於上床時間，代表睡眠跨過午夜，就補上一天的分鐘數。</li>
-        <li>回傳統一的分鐘數，後續才能計算時長與其他指標。</li>
-      </ul><p class="tech-takeaway">把時間格式轉成可計算的數值，才能處理跨日情境，而不只是直接相減。</p></div>
+  <div class="interaction-panel">
+    <div class="interaction-label">03 / DATA PROCESSING</div>
+    <h3>睡眠時間計算</h3>
+    <p>調整上床與起床時間，看看跨午夜時如何計算總時數。</p>
+    <div class="demo-form demo-time-form">
+      <label for="calcBedTime">上床時間</label><input id="calcBedTime" type="time" value="23:30">
+      <label for="calcWakeTime">起床時間</label><input id="calcWakeTime" type="time" value="07:00">
+      <button type="button" class="plain-button" id="calculateSleep">計算睡眠時長</button>
+      <p class="demo-feedback" id="sleepCalcResult" aria-live="polite">睡眠時長：7 小時 30 分鐘</p>
     </div>
-    <div class="note-line">睡眠評分是本專案的功能設計與計算規則，僅作為平台內的紀錄參考，並非醫療診斷或臨床評估。</div>
+    <button class="plain-button code-toggle" type="button" id="calcCodeToggle" aria-expanded="false">查看時間換算程式</button>
+    <pre class="code-sample" id="calcCode" hidden>let mins = endMinutes - startMinutes;
+if (mins &lt; 0) mins += 24 * 60;
+return mins;</pre>
   </div>
 
-  <div class="tech-case">
-    <div class="tech-case-head"><span>04 / UI &amp; API HANDLING</span><h3>互動回饋：先更新畫面，失敗時還原</h3></div>
-    <p><strong>遇到的情境：</strong>在夢境交流功能中，使用者按下收藏時，希望畫面能立即反映結果，不必等 API 回應後才看到變化。</p>
-    <div class="tech-case-grid">
-      <div><h4>JavaScript｜Optimistic UI</h4><pre class="code-view"><code>async function toggleFavorite(dream) {
-  const previous = {
-    isFav: dream.isFav,
-    count: dream.favCount
-  }
-
-  dream.isFav = !dream.isFav
-  dream.favCount += dream.isFav ? 1 : -1
-
-  try {
-    await api.post('/favorites/toggle', {
-      dreamId: dream.id
-    })
-  } catch (error) {
-    dream.isFav = previous.isFav
-    dream.favCount = previous.count
-  }
-}</code></pre></div>
-      <div class="tech-explain"><h4>畫面與資料如何同步？</h4><ul>
-        <li>先記下原本的收藏狀態與數量。</li>
-        <li>使用者點擊後，立即更新畫面。</li>
-        <li>接著呼叫 API 儲存變更。</li>
-        <li>如果請求失敗，就還原原本的狀態。</li>
-      </ul><p class="tech-takeaway">這種方式稱為 Optimistic UI，重點是在操作速度與資料一致性之間取得平衡。</p></div>
+  <div class="code-lab">
+    <div class="code-lab-heading"><span class="interaction-label">04 / CRUD</span><h3>睡眠紀錄管理</h3><p>試著新增、修改或刪除一筆示範紀錄。這裡使用瀏覽器暫存資料，不會連接正式專案的 API 或 MySQL。</p></div>
+    <div class="crud-demo">
+      <div class="crud-form">
+        <label for="recordDate">日期</label><input id="recordDate" type="date" value="2025-11-01">
+        <label for="recordHours">睡眠時數</label><input id="recordHours" type="number" min="0" max="24" step="0.5" value="7.5">
+        <div class="crud-actions"><button type="button" id="saveRecord">新增紀錄</button><button type="button" id="cancelEdit" class="secondary-action" hidden>取消編輯</button></div>
+        <p id="crudMessage" class="crud-message" aria-live="polite">新增一筆紀錄，或點選既有資料進行修改。</p>
+      </div>
+      <div class="crud-list-wrap"><div class="crud-list-title"><strong>睡眠紀錄</strong><span id="recordCount">2 筆資料</span></div><div id="recordList" class="crud-list"></div></div>
     </div>
+    <div class="crud-steps"><span><b>C</b> Create</span><span><b>R</b> Read</span><span><b>U</b> Update</span><span><b>D</b> Delete</span></div>
   </div>
-
-  <div class="tech-stack-note">
-    <strong>開發環境與技術</strong>
-    <p>Vue.js 3、JavaScript、HTML/CSS；透過 API 與 Java / Spring Boot 後端溝通，資料庫使用 MySQL。培訓期間也接觸 SQL 查詢與資料操作。</p>
-  </div>
+  <div class="tech-stack-note"><strong>使用技術</strong><p>Vue.js 3、JavaScript、HTML/CSS；透過 API 與 Java / Spring Boot 後端串接，資料庫使用 MySQL。</p></div>
 </div></div></section>
 
 <section class="section reveal" id="challenges"><div class="section-heading"><span class="section-index">04 / CHALLENGES</span><div>
@@ -785,6 +730,97 @@ async function handleNext() {
       codeToggle.textContent = opened ? "收起 JavaScript 邏輯" : "查看 JavaScript 邏輯";
     });
   }
+
+
+  // Interactive demos for the technical section.
+  const dreamPages = [
+    ["在海邊散步", "迷路的城市", "回到以前的教室"],
+    ["忘記帶行李", "搭錯方向的車", "下雨的操場"],
+    ["飛過城市上空", "找不到出口", "久違的老朋友"]
+  ];
+  let dreamPage = 0;
+  function renderDreamPage() {
+    const list = document.getElementById("dreamPageItems");
+    const label = document.getElementById("dreamPageLabel");
+    const prev = document.getElementById("prevDreamPage");
+    const next = document.getElementById("nextDreamPage");
+    if (!list || !label) return;
+    list.innerHTML = "";
+    dreamPages[dreamPage].forEach(function (name) {
+      const item = document.createElement("span"); item.textContent = name; list.append(item);
+    });
+    label.textContent = "第 " + (dreamPage + 1) + " / " + dreamPages.length + " 頁";
+    if (prev) prev.disabled = dreamPage === 0;
+    if (next) next.disabled = dreamPage === dreamPages.length - 1;
+  }
+  const prevDream = document.getElementById("prevDreamPage");
+  const nextDream = document.getElementById("nextDreamPage");
+  if (prevDream) prevDream.addEventListener("click", function(){ dreamPage=Math.max(0,dreamPage-1);renderDreamPage(); });
+  if (nextDream) nextDream.addEventListener("click", function(){ dreamPage=Math.min(dreamPages.length-1,dreamPage+1);renderDreamPage(); });
+  renderDreamPage();
+
+  const modeButtons = document.querySelectorAll(".mode-tab");
+  const modePanel = document.getElementById("modePanel");
+  const infiniteDemo = document.getElementById("infiniteDemo");
+  modeButtons.forEach(function(button){
+    button.addEventListener("click",function(){
+      modeButtons.forEach(function(item){item.setAttribute("aria-selected",String(item===button));});
+      const isInfinite=button.dataset.mode==="infinite";
+      if(modePanel) modePanel.hidden=isInfinite;
+      if(infiniteDemo) infiniteDemo.hidden=!isInfinite;
+    });
+  });
+  const sleepBatches = [["週四｜6.5 小時","週五｜7 小時","週六｜8 小時"],["週日｜7.5 小時","週一｜6 小時","週二｜7 小時"]];
+  let batchIndex=0;
+  const loadMoreButton=document.getElementById("loadSleepMore");
+  if(loadMoreButton) loadMoreButton.addEventListener("click",function(){
+    const list=document.getElementById("sleepItems");
+    const status=document.getElementById("sleepLoadStatus");
+    if(batchIndex<sleepBatches.length){
+      sleepBatches[batchIndex++].forEach(function(value){const item=document.createElement("span");item.textContent=value;list.append(item);});
+      status.textContent="已載入 "+list.children.length+" 筆";
+    }
+    if(batchIndex>=sleepBatches.length){loadMoreButton.disabled=true;loadMoreButton.textContent="已載入全部";}
+  });
+
+  function bindCodeToggle(buttonId, codeId) {
+    const button=document.getElementById(buttonId), code=document.getElementById(codeId);
+    if(button&&code) button.addEventListener("click",function(){
+      code.hidden=!code.hidden;button.setAttribute("aria-expanded",String(!code.hidden));
+      button.textContent=code.hidden?"查看程式片段":"收起程式片段";
+    });
+  }
+  bindCodeToggle("codeToggle","codeSample");
+  bindCodeToggle("validationCodeToggle","validationCode");
+  bindCodeToggle("calcCodeToggle","calcCode");
+
+  const validateButton=document.getElementById("validateSleep");
+  if(validateButton) validateButton.addEventListener("click",function(){
+    const date=document.getElementById("demoSleepDate").value;
+    const bed=document.getElementById("demoBedTime").value;
+    const wake=document.getElementById("demoWakeTime").value;
+    const feedback=document.getElementById("validationFeedback");
+    if(!date||!bed||!wake){feedback.textContent="請先填寫日期、上床與起床時間。";return;}
+    if(date==="2025-11-01"){feedback.textContent="這一天已有睡眠紀錄，請換一個日期。";return;}
+    if(bed===wake){feedback.textContent="上床與起床時間不能相同，請重新確認。";return;}
+    feedback.textContent="欄位檢查通過，示範流程可以進入下一步。";
+  });
+
+  function calculateSleepDuration(bed,wake){
+    const toMinutes=function(value){const parts=value.split(":").map(Number);return parts[0]*60+parts[1];};
+    let total=toMinutes(wake)-toMinutes(bed);
+    if(total<0) total+=24*60;
+    return total;
+  }
+  const calcButton=document.getElementById("calculateSleep");
+  if(calcButton) calcButton.addEventListener("click",function(){
+    const bed=document.getElementById("calcBedTime").value;
+    const wake=document.getElementById("calcWakeTime").value;
+    const result=document.getElementById("sleepCalcResult");
+    if(!bed||!wake||bed===wake){result.textContent="請輸入不同的上床與起床時間。";return;}
+    const mins=calculateSleepDuration(bed,wake);
+    result.textContent="睡眠時長："+Math.floor(mins/60)+" 小時 "+(mins%60)+" 分鐘";
+  });
 
   const lightbox = document.getElementById("lightbox");
   const lightboxImage = document.getElementById("lightboxImage");
